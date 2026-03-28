@@ -1,0 +1,67 @@
+{% extends 'base.html' %} {% block title %}Tambah Data Harga{% endblock %} {%
+block content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4">Tambah Data Harga</h1>
+  <ol class="breadcrumb mb-4 indihome">
+    Isi formulir di bawah untuk menambahkan data harga baru.
+  </ol>
+  <div class="card shadow mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">
+        Formulir Tambah Data Harga
+      </h6>
+    </div>
+    <div class="card-body">
+      <form
+        action="{{ url_for('main.tambah_data_harga', id=pangan.id) }}"
+        method="POST"
+      >
+        <div class="mb-3">
+          <label for="nama_pangan" class="form-label">Nama Pangan</label>
+          <input
+            type="text"
+            class="form-control"
+            id="nama_pangan"
+            name="nama_pangan"
+            value="{{ pangan.nama }}"
+            readonly
+          />
+          <div class="form-text">
+            Nama pangan ini otomatis terisi dari halaman detail pangan.
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="tanggal" class="form-label"
+            >Tanggal (Bulan & Tahun)</label
+          >
+          <input
+            type="month"
+            class="form-control"
+            id="tanggal"
+            name="tanggal"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="harga" class="form-label">Harga (Rp)</label>
+          <input
+            type="number"
+            class="form-control"
+            id="harga"
+            name="harga"
+            min="0"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Data Harga</button>
+        <a
+          href="{{ url_for('main.detail_pangan', id=pangan.id) }}"
+          class="btn btn-secondary"
+        >
+          Batal
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

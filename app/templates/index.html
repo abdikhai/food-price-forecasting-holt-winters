@@ -1,0 +1,304 @@
+{% extends 'base.html' %} {% block title %}Dashboard Pangan{% endblock %} {%
+block content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4 headline">Selamat Datang!, {{ user.first_name }}</h1>
+  <ol class="breadcrumb mb-4 indihome">
+    Selamat datang kembali. Berikut informasi terkini mengenai peramalan harga
+    pangan.
+  </ol>
+
+  <div class="row">
+    <div class="col-xl-4 col-md-6">
+      <div class="card rounded-3 border-0 mb-4 mb-4">
+        <div class="card-body d-flex flex-column gap-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-light rounded-circle p-2">
+                <i class="fas fa-seedling text-primary"></i>
+              </div>
+              <span class="fw-semibold text-highlight small">Total Pangan</span>
+            </div>
+          </div>
+          <div class="fs-4 mt-2 fw-bold text-headline ms-1">
+            {{ total_pangan }} Jenis
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="card rounded-3 border-0 mb-4 mb-4">
+        <div class="card-body d-flex flex-column gap-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-light rounded-circle p-2">
+                <i class="fas fa-chart-line text-primary"></i>
+              </div>
+              <span class="fw-semibold text-highlight small"
+                >Akurasi Rata-Rata (MAPE)</span
+              >
+            </div>
+          </div>
+          <div class="fs-4 mt-2 fw-bold text-headline ms-1">
+            {{ rata_rata_mape | round(2) }}%
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="card rounded-3 border-0 mb-4">
+        <div class="card-body d-flex flex-column gap-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-light rounded-circle p-2">
+                <i class="fas fa-percent text-primary"></i>
+              </div>
+              <span class="fw-semibold text-highlight small"
+                >Data Peramalan</span
+              >
+            </div>
+          </div>
+          <div class="fs-4 mt-2 fw-bold text-headline ms-1">Tersedia</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-xl-8">
+      <div class="card mb-4">
+        <!-- <div class="m-3 text-headline fw-bold">
+          <i class="fas fa-chart-area me-1"></i>
+          Grafik Perbandingan Harga dan Peramalan
+        </div> -->
+        <div class="card-body">
+          <div class="mb-3 d-flex justify-content-between">
+            <label for="foodSelector" class="form-label fw-semibold d-inline"
+              >Pilih Pangan:</label
+            >
+            <select id="foodSelector" class="form-select w-25">
+              {% for item in all_pangan_data %}
+              <option value="{{ item.nama }}">{{ item.nama }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div style="position: relative; height: 300px">
+            <canvas id="peramalanChart" width="100%"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="title mb-3 text-headline fw-bold">
+            <i class="fas fa-info-circle me-1"></i>
+            Selisih Harga Terakhir vs Peramalan
+          </div>
+          <div
+            class="table-responsive text-headline"
+            style="max-height: 300px; overflow-y: auto"
+          >
+            <table class="table table-sm table-striped">
+              <thead>
+                <tr>
+                  <th>Pangan</th>
+                  <th>Selisih (Rp)</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in all_pangan_data %}
+                <tr>
+                  <td>{{ item.nama }}</td>
+                  <td
+                    class="fw-bold {% if item.selisih > 0 %}text-danger{% elif item.selisih < 0 %}text-success{% else %}text-highlight{% endif %}"
+                  >
+                    {{ "Rp {:,.0f}".format(item.selisih) }} {% if item.selisih >
+                    0 %}
+                    <i class="fas fa-arrow-up"></i>
+                    {% elif item.selisih < 0 %}
+                    <i class="fas fa-arrow-down"></i>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a
+                      href="{{ url_for('main.detail_pangan', id=item['id']) }}"
+                      class="btn button-custom btn-sm"
+                      >Detail</a
+                    >
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div
+      class="mt-3 mx-3 title text-headline fw-bold d-flex justify-content-between"
+    >
+      <span>
+        <i class="fas fa-table me-1"></i>
+        <span class=""> Data Peramalan Terbaru</span>
+      </span>
+      <a
+        href="{{ url_for('main.peramalan') }}"
+        class="btn button-custom btn-sm"
+      >
+        Selengkapnya
+      </a>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table
+          class="table table-bordered text-headline table-striped"
+          id="dataTable"
+          width="100%"
+          cellspacing="0"
+        >
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Pangan</th>
+              <th>Tanggal Peramalan</th>
+              <th>Peramalan (Rp)</th>
+              <th>MAPE (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in peramalan_terbaru %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ item.nama_pangan }}</td>
+              <td>{{ item.tanggal_prediksi.strftime('%d %B %Y') }}</td>
+              <td>{{ "Rp {:,.0f}".format(item.harga_prediksi) }}</td>
+              <td>{{ item.mape | round(2) }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/date-fns/"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      // --- 1. INISIALISASI DATATABLES ---
+
+
+      // --- 2. LOGIKA GRAFIK DENGAN DROPDOWN (CHART.JS) ---
+      const ctx = document.getElementById("peramalanChart");
+      const selector = document.getElementById("foodSelector");
+
+      // Data dari Flask/Jinja2
+      const allLabels = {{ labels_grafik | tojson }};
+      const allDatasets = {{ datasets_grafik | tojson }};
+
+      let chart; // Variabel untuk menyimpan instance chart
+
+      function renderChart(selectedFood) {
+          let filteredDatasets = allDatasets.filter(dataset =>
+                dataset.label.includes(selectedFood)
+            );
+          let chartTitle = 'Grafik Perbandingan Harga dan Nilai Peramalan';
+
+          if (selectedFood === 'all') {
+              // Tampilkan semua dataset
+              filteredDatasets = allDatasets;
+              chartTitle = 'Grafik Perbandingan Harga dan Nilai Peramalan Semua Pangan';
+          } else {
+              // Filter dataset yang labelnya mengandung nama pangan yang dipilih
+              filteredDatasets = allDatasets.filter(dataset =>
+                  dataset.label.includes(selectedFood)
+              );
+              chartTitle = `Grafik Perbandingan Harga dan Nilai Peramalan ${selectedFood}`;
+          }
+
+          // Jika chart sudah ada, perbarui datanya
+          if (chart) {
+              chart.data.datasets = filteredDatasets;
+              chart.options.plugins.title.text = chartTitle;
+              chart.update();
+          } else {
+              // Jika chart belum ada, buat chart baru
+              chart = new Chart(ctx, {
+                  type: "line",
+                  data: {
+                      labels: allLabels,
+                      datasets: filteredDatasets,
+                  },
+                  options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                          title: {
+                              display: true,
+                              text: chartTitle,
+                              font: { size: 16, weight: 'bold' },
+                          },
+                          tooltip: {
+                              mode: "index", intersect: false,
+                              backgroundColor: "rgba(0, 0, 0, 0.7)",
+                              titleFont: { size: 14, weight: 'bold' },
+                              bodyFont: { size: 12 }, padding: 12,
+                              callbacks: {
+                                  label: function(context) {
+                                      let label = context.dataset.label || '';
+                                      if (label) { label += ': '; }
+                                      if (context.parsed.y !== null) {
+                                          label += new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(context.parsed.y);
+                                      }
+                                      return label;
+                                  }
+                              },
+                          },
+                          legend: { display: true, position: "bottom", labels: { boxWidth: 20 } },
+                      },
+                      scales: {
+                          x: {
+                              title: { display: false }, type: "time",
+                              time: { unit: "month", tooltipFormat: "MMM yyyy", displayFormats: { month: "MMM-yyyy" } },
+                              grid: { display: false }, ticks: { font: { size: 12 } }
+                          },
+                          y: {
+                              title: { display: true, text: "Harga (Rp)" },
+                              beginAtZero: false, grid: { color: "rgba(0, 0, 0, 0.1)" },
+                              ticks: {
+                                  font: { size: 12 },
+                                  callback: function(value) {
+                                      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value);
+                                  }
+                              },
+                          },
+                      },
+                  },
+              });
+          }
+      }
+
+      // Inisialisasi: Tampilkan semua data saat pertama kali dimuat
+      if (selector.value) {
+            renderChart(selector.value);
+        }
+
+      // Event Listener: Perbarui grafik saat dropdown berubah
+      selector.addEventListener('change', function() {
+          renderChart(this.value);
+      });
+  });
+</script>
+{% endblock %}

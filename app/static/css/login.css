@@ -1,0 +1,24 @@
+.bg-main {
+  background-color: #232946;
+  color: #232946;
+}
+
+.login-card {
+  background-color: #fff;
+}
+.login-card .logo img {
+  width: 60px;
+}
+.login-card form input {
+  height: 3rem;
+} /*# sourceMappingURL=login.css.map */
+
+.btn-custom {
+  background-color: #eebbc3;
+  color: #232946;
+}
+
+.btn-custom:hover {
+  color: #eebbc3;
+  background-color: #232946;
+}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %} {% block title %}Peramalan Harga Pangan{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4 text-white">Peramalan Harga Pangan</h1>
+  <ol class="breadcrumb mb-4 indihome">
+    Lihat dan kelola peramalan harga untuk setiap pangan Anda.
+  </ol>
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow mb-4">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table
+              class="table table-striped"
+              id="datatablesSimple"
+              width="100%"
+              cellspacing="0"
+            >
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Pangan</th>
+                  <th>Satuan</th>
+                  <th style="width: 10%">Aksi Detail Peramalan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for pangan in semua_pangan %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>{{ pangan.nama }}</td>
+                  <td>{{ pangan.satuan }}</td>
+                  <td class="w-25">
+                    <a
+                      href="{{ url_for('main.detail_peramalan', id=pangan.id) }}"
+                      class="btn button-custom btn-sm rounded-10"
+                    >
+                      <i class="fas fa-eye fa-sm"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  // Inisialisasi Simple Datatables untuk tabel peramalan
+  window.addEventListener("DOMContentLoaded", (event) => {
+    const peramalanDataTable = document.getElementById("datatablesSimple");
+    if (peramalanDataTable) {
+      new simpleDatatables.DataTable(peramalanDataTable);
+    }
+  });
+</script>
+{% endblock %}

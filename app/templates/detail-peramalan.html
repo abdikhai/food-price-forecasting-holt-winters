@@ -1,0 +1,359 @@
+{% extends 'base.html' %} {% block title %}Detail Peramalan Harga Pangan{%
+endblock %} {% block head %}
+<link
+  href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css"
+  rel="stylesheet"
+/>
+{% endblock %} {% block content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4 text-white">Detail Peramalan Harga Pangan</h1>
+  <ol class="breadcrumb mb-4 indihome">
+    Analisis detail peramalan harga untuk pangan ini.
+  </ol>
+  <div
+    class="toast-container position-fixed bottom-0 end-0 p-3"
+    style="z-index: 1050"
+  >
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+    <div
+      class="toast align-items-center text-white bg-{{ category }} border-0"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      data-bs-delay="5000"
+      id="liveToast-{{ loop.index }}"
+    >
+      <div class="d-flex">
+        <div class="toast-body fw-bold">
+          {% if category == 'success' %}
+          <i class="fas fa-check-circle me-2"></i>
+          {% elif category == 'danger' %}
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          {% else %}
+          <i class="fas fa-info-circle me-2"></i>
+          {% endif %} {{ message }}
+        </div>
+        <button
+          type="button"
+          class="btn-close btn-close-white me-2 m-auto"
+          data-bs-dismiss="toast"
+          aria-label="Close"
+        ></button>
+      </div>
+    </div>
+    {% endfor %} {% endif %} {% endwith %}
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between">
+        <h5 class="mb-3 fw-bold text-highlight">
+          Informasi Pangan: {{ pangan.nama }}
+        </h5>
+        <span>
+          <a href="{{ url_for('main.peramalan') }}" class="btn button-custom2">
+            <i class="fas fa-arrow-left"></i> Kembali
+          </a>
+        </span>
+      </div>
+      <div class="row">
+        <div class="col-md-12 text-headline">
+          <p><strong>Nama Pangan:</strong> {{ pangan.nama }}</p>
+          <p><strong>Satuan:</strong> {{ pangan.satuan }}</p>
+          <p><strong>Deskripsi:</strong> {{ pangan.deskripsi }}</p>
+        </div>
+      </div>
+      <a
+        href="{{ url_for('main.run_peramalan', pangan_id=pangan.id) }}"
+        class="btn button-custom"
+        id="runPeramalanBtn"
+      >
+        <i class="fas fa-chart-line"></i> Jalankan Peramalan
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow mb-4 mt-4">
+    <div class="card-body" style="height: 400px">
+      <!-- <h5 class="mb-3 fw-bold text-highlight">
+        Grafik Pebandingan Data Asli dengan Data Peramalan {{ pangan.nama }}
+      </h5> -->
+      <canvas id="peramalanComparisonChart"></canvas>
+    </div>
+  </div>
+  <div class="card shadow mb-4 mt-4">
+    <div class="card-body">
+      <div class="row">
+        <h5 class="text-highlight fw-bold">Evaluasi Peramalan</h5>
+      </div>
+      <div class="text-headline">
+        {% if data_peramalan %}
+        <p>
+          <strong>Persentase Error (MAPE):</strong> {{
+          "%.2f"|format(data_peramalan.mape) }}%
+        </p>
+        <p class="mb-0">
+          <strong>Saran:</strong> Berdasarkan hasil peramalan, harga pangan
+          <strong>{{ pangan.nama }}</strong> diramalkan akan berada di sekitar
+          <strong>Rp {{ "%.0f"|format(data_peramalan.harga_prediksi) }}</strong>
+          pada tanggal
+          <strong
+            >{{ data_peramalan.tanggal_prediksi.strftime('%d %B %Y') }}</strong
+          >
+          .
+        </p>
+        {% else %}
+        <p>
+          Belum ada data peramalan untuk pangan ini. Silakan jalankan peramalan
+          untuk melihat hasilnya.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow mb-4 mt-4">
+    <div class="card-header py-3">
+      <h5 class="m-0 fw-bold text-highlight">
+        Tabel Perbandingan Data Asli dengan Hasil Peramalan Harga {{
+        pangan.nama}}
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table
+          class="table text-headline table-striped"
+          id="comparisonDataTable"
+          width="100%"
+          cellspacing="0"
+        >
+          <thead>
+            <tr>
+              <th class="text-center">No</th>
+              <th class="text-center">Tanggal</th>
+              <th>Harga Asli (Rp)</th>
+              <th>Peramalan (Rp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for data in combined_data %}
+            <tr>
+              <td class="text-center">{{ loop.index }}</td>
+              <td class="text-center">{{ data.tanggal }}</td>
+              <td>
+                {% if data.harga_asli is not none %} Rp {{
+                "{:,.0f}".format(data.harga_asli).replace(",", ".") }} {% else
+                %} - {% endif %}
+              </td>
+              <td>
+                {% if data.hasil_peramalan is not none %} Rp {{
+                "{:,.2f}".format(data.hasil_peramalan) .replace(",", "X")
+                .replace(".", ",") .replace("X", ".") }} {% else %} - {% endif
+                %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4">
+                Belum ada data harga atau hasil peramalan untuk pangan ini.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <a href="#" id="backToTopBtn" class="btn button-custom2 mb-3">
+    <i class="fas fa-arrow-up"></i> Kembali ke atas
+  </a>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/date-fns/"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const backToTopBtn = document.getElementById("backToTopBtn");
+
+    // 1. Tambahkan event listener untuk fungsi gulir
+    if (backToTopBtn) {
+      backToTopBtn.addEventListener("click", function (e) {
+        e.preventDefault(); // Mencegah navigasi default ke href="#"
+
+        // Menggulir ke atas dengan efek smooth (gulir halus)
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      });
+    }
+
+    const toastElList = document.querySelectorAll(".toast");
+    const toastList = [...toastElList].map((toastEl) => {
+      // Asumsi Bootstrap 5 diimpor
+      const toast = new bootstrap.Toast(toastEl);
+      toast.show(); // Tampilkan setiap toast
+      return toast;
+    });
+
+    // Ambil data dari Jinja
+    const combinedData = JSON.parse(`{{ combined_data|tojson|safe }}`);
+    const panganName = `{{ pangan.nama | tojson | safe }}`;
+
+    // Siapkan data untuk Chart.js
+    const labels = combinedData.map((item) => item.tanggal);
+    const actualData = combinedData.map((item) => item.harga_asli);
+    const predictedData = combinedData.map((item) => item.hasil_peramalan);
+
+    const ctx = document.getElementById("peramalanComparisonChart");
+
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Harga Asli (Rp)",
+            data: actualData,
+            borderColor: "rgba(54, 162, 235, 1)", // Biru
+            backgroundColor: "rgba(54, 162, 235, 0.2)",
+            fill: false,
+            pointRadius: 3, // Bulatan dikecilkan
+            pointHoverRadius: 5,
+            borderWidth: 1.5, // Garis ditipiskan
+            tension: 0.4,
+            spanGaps: true,
+          },
+          {
+            label: "Peramalan",
+            data: predictedData,
+            borderColor: "rgba(70, 255, 101, 1)", // Hijau
+            backgroundColor: "rgba(81, 255, 0, 0.2)",
+            fill: false,
+            borderDash: [8, 4],
+            pointRadius: 3, // Bulatan dikecilkan
+            pointHoverRadius: 5,
+            borderWidth: 1.5, // Garis ditipiskan
+            tension: 0.4,
+            spanGaps: true,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: {
+            display: true,
+            text: `Grafik Perbandingan Harga ${panganName} dan Nilai Peramalan`,
+            font: {
+              size: 16,
+              weight: "bold",
+            },
+          },
+          tooltip: {
+            mode: "index",
+            intersect: false,
+            backgroundColor: "rgba(0, 0, 0, 0.7)",
+            titleFont: {
+              size: 14,
+              weight: "bold",
+            },
+            bodyFont: {
+              size: 12,
+            },
+            padding: 12,
+            callbacks: {
+              label: function (context) {
+                let label = context.dataset.label || "";
+                if (label) {
+                  label += ": ";
+                }
+                if (context.parsed.y !== null) {
+                  label += new Intl.NumberFormat("id-ID", {
+                    style: "currency",
+                    currency: "IDR",
+                    minimumFractionDigits: 0,
+                  }).format(context.parsed.y);
+                }
+                return label;
+              },
+            },
+          },
+          legend: {
+            display: true,
+            position: "bottom",
+            labels: {
+              boxWidth: 20,
+            },
+          },
+        },
+        scales: {
+          x: {
+            title: {
+              display: false,
+            },
+            type: "time",
+            time: {
+              unit: "month",
+              tooltipFormat: "MMM yyyy",
+              displayFormats: {
+                month: "MMM-yyyy",
+              },
+            },
+            grid: {
+              display: false,
+            },
+            ticks: {
+              font: {
+                size: 12,
+              },
+            },
+          },
+          y: {
+            title: {
+              display: true,
+              text: "Harga (Rp)",
+            },
+            beginAtZero: false,
+            grid: {
+              color: "rgba(0, 0, 0, 0.1)",
+            },
+            ticks: {
+              font: {
+                size: 12,
+              },
+              callback: function (value) {
+                return new Intl.NumberFormat("id-ID", {
+                  style: "currency",
+                  currency: "IDR",
+                  minimumFractionDigits: 0,
+                }).format(value);
+              },
+            },
+          },
+        },
+      },
+    });
+  });
+</script>
+<script>
+  $(document).ready(function () {
+    $("#comparisonDataTable").DataTable({
+      "order": [[1, "asc"]], // Urutkan berdasarkan kolom Tanggal (kolom index 1) secara ascending (optional)
+      "paging": true, // Aktifkan paginasi
+      "searching": true, // Aktifkan searching/filter
+      "lengthChange": true, // Aktifkan pemilihan jumlah baris per halaman
+      "pageLength": 12, // Default 10 baris per halaman
+      "info": true, // Tampilkan info "Showing X to Y of Z entries"
+      "columnDefs": [{ "targets": "_all", "defaultContent": "-" }],
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %} {% block title %}Ubah Pangan{% endblock %} {% block
+content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4 text-white">Ubah Pangan</h1>
+  <ol class="breadcrumb mb-4 indihome">
+    Ubah informasi pangan di bawah ini.
+  </ol>
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow mb-4">
+        <div class="card-body text-headline">
+          <form
+            action="{{ url_for('main.edit_pangan', id=pangan.id) }}"
+            method="POST"
+          >
+            <div class="mb-3">
+              <label for="nama_pangan" class="form-label">Nama Pangan</label>
+              <input
+                type="text"
+                class="form-control"
+                id="nama_pangan"
+                name="nama_pangan"
+                value="{{ pangan.nama }}"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label for="satuan" class="form-label">Satuan</label>
+              <input
+                type="text"
+                class="form-control"
+                id="satuan"
+                name="satuan"
+                value="{{ pangan.satuan }}"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label for="deskripsi" class="form-label">Deskripsi</label>
+              <textarea
+                class="form-control"
+                id="deskripsi"
+                name="deskripsi"
+                rows="3"
+                required
+              >
+{{ pangan.deskripsi }}</textarea
+              >
+            </div>
+            <button type="submit" class="btn button-custom">
+              Simpan Perubahan
+            </button>
+            <a href="{{ url_for('main.pangan') }}" class="btn button-custom2"
+              >Batal</a
+            >
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

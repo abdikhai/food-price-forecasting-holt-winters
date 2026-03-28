@@ -1,0 +1,49 @@
+{% extends 'base.html' %} {% block title %}Unggah Data Harga CSV{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4">Unggah Data Harga</h1>
+  <ol class="breadcrumb mb-4 indihome">
+    Unggah file CSV untuk menambahkan data harga secara massal.
+  </ol>
+  <div class="card shadow mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">
+        Formulir Unggah: {{ pangan.nama }}
+      </h6>
+    </div>
+    <div class="card-body">
+      <form
+        action="{{ url_for('main.bulk_upload_harga', pangan_id=pangan.id) }}"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        <div class="mb-3">
+          <label for="file" class="form-label">Pilih File CSV</label>
+          <input
+            class="form-control"
+            type="file"
+            id="file"
+            name="file"
+            accept=".csv"
+            required
+          />
+          <div class="form-text mt-2">Format file yang didukung: .csv.</div>
+          <div class="form-text mt-2">
+            Pastikan file CSV memiliki kolom **Tanggal** (format YYYY-MM-DD) dan
+            **Harga**.
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-upload"></i> Unggah File
+        </button>
+        <a
+          href="{{ url_for('main.detail_pangan', id=pangan.id) }}"
+          class="btn btn-secondary"
+        >
+          <i class="fas fa-arrow-left"></i> Batal
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

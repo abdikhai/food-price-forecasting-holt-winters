@@ -1,0 +1,16 @@
+INSTALASI DAN MENJALANKAN WEBSITE
+
+1. Jalankan Virtual Environment
+   source venv/scripts/activate
+
+2. Instal Dependensi
+   pip install -r requirements.txt
+
+3. Jalankan Migrasi Database
+   flask db upgrade
+
+4. Upload Isi Database
+   Upload database ke phpMyAdmin
+
+5. Jalankan Aplikasi
+   python run.py

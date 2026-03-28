@@ -1,0 +1,63 @@
+<div id="layoutSidenav_nav">
+  <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+    <div class="sb-sidenav-menu">
+      <div class="nav mt-5 px-3">
+        <a
+          class="nav-link {% if request.path == url_for('main.index') %}active-blue py-2 {% endif %}"
+          href="{{ url_for('main.index') }}"
+        >
+          <div
+            class="sb-nav-link-icon {% if request.path == url_for('main.index') %}{% endif %}"
+          >
+            <i class="fas fa-tachometer-alt"></i>
+          </div>
+          Dashboard
+        </a>
+
+        <a
+          class="nav-link {% if request.path.startswith(url_for('main.pangan')) %}active-blue py-2 {% endif %}"
+          href="{{ url_for('main.pangan') }}"
+        >
+          <div
+            class="sb-nav-link-icon {% if request.path.startswith('/pangan') %}{% endif %}"
+          >
+            <i class="fas fa-carrot"></i>
+          </div>
+          Kelola Pangan
+        </a>
+
+        <a
+          class="nav-link {% if request.path.startswith(url_for('main.peramalan')) %}active-blue py-2 {% endif %}"
+          href="{{ url_for('main.peramalan') }}"
+        >
+          <div
+            class="sb-nav-link-icon {% if request.path.startswith('/peramalan') %}{% endif %}"
+          >
+            <i class="fas fa-chart-line"></i>
+          </div>
+          Peramalan
+        </a>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .active-blue {
+    color: #fff;
+    background-color: #d4939d;
+    border-radius: 20px;
+  }
+
+  .nav-link {
+    color: #fff;
+  }
+
+  .active-blue .sb-nav-link-icon i {
+    color: #fff; /* Pastikan ikon juga berwarna putih */
+  }
+
+  .sb-sidenav-light .sb-nav-link-icon {
+    color: rgba(0, 0, 0, 0.5); /* Warna default ikon */
+  }
+</style>

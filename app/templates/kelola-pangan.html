@@ -1,0 +1,129 @@
+{% extends 'base.html' %} {% block title %}Kelola Pangan{% endblock %} {% block
+content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4 text-white">Kelola Pangan</h1>
+  <ol class="breadcrumb mb-4">
+    Kelola jenis-jenis pangan yang tersedia di sistem.
+  </ol>
+  <div
+    class="toast-container position-fixed bottom-0 end-0 p-3"
+    style="z-index: 1050"
+  >
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+    <div
+      class="toast align-items-center text-white bg-{{ category }} border-0"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      data-bs-delay="5000"
+      id="liveToast-{{ loop.index }}"
+    >
+      <div class="d-flex">
+        <div class="toast-body fw-bold">
+          {% if category == 'success' %}
+          <i class="fas fa-check-circle me-2"></i>
+          {% elif category == 'danger' %}
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          {% else %}
+          <i class="fas fa-info-circle me-2"></i>
+          {% endif %} {{ message }}
+        </div>
+        <button
+          type="button"
+          class="btn-close btn-close-white me-2 m-auto"
+          data-bs-dismiss="toast"
+          aria-label="Close"
+        ></button>
+      </div>
+    </div>
+    {% endfor %} {% endif %} {% endwith %}
+  </div>
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="table-responsive text-headline">
+        <a
+          href="{{ url_for('main.tambah_pangan') }}"
+          class="btn button-custom btn-icon-split mb-4"
+        >
+          <span class="icon">
+            <i class="fas fa-plus"></i>
+          </span>
+          <span class="text">Tambah Pangan</span>
+        </a>
+
+        <table
+          class="table table-striped text-headline"
+          id="datatablesSimple"
+          width="100%"
+          cellspacing="0"
+        >
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Pangan</th>
+              <th>Satuan</th>
+              <th>Deskripsi</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pangan_list %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ p.nama }}</td>
+              <td>{{ p.satuan }}</td>
+              <td>{{ p.deskripsi }}</td>
+              <td>
+                <a
+                  href="{{ url_for('main.detail_pangan', id=p.id) }}"
+                  class="btn button-custom rounded-10"
+                >
+                  <i class="fas fa-eye fa-sm"></i>
+                </a>
+
+                <a
+                  href="{{ url_for('main.edit_pangan', id=p.id) }}"
+                  class="btn button-custom2 rounded-10"
+                >
+                  <i class="fas fa-pen text-light"></i>
+                </a>
+
+                <form
+                  action="{{ url_for('main.delete_pangan', id=p.id) }}"
+                  method="POST"
+                  style="display: inline"
+                >
+                  <button
+                    type="submit"
+                    class="btn btn-danger rounded-10"
+                    onclick="return confirm('Apakah Anda yakin ingin menghapus pangan ini?');"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  window.addEventListener("DOMContentLoaded", (event) => {
+    const datatablesSimple = document.getElementById("datatablesSimple");
+    if (datatablesSimple) {
+      new simpleDatatables.DataTable(datatablesSimple);
+    }
+    const toastElList = document.querySelectorAll(".toast");
+    const toastList = [...toastElList].map((toastEl) => {
+      const toast = new bootstrap.Toast(toastEl);
+      toast.show(); // Tampilkan setiap toast
+      return toast;
+    });
+  });
+</script>
+{% endblock %}
